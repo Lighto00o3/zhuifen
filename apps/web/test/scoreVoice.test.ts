@@ -19,7 +19,7 @@ test('只在收分玩家的设备播类型；分值自定义不影响类型，�
   assert.equal(scoreVoiceNotice(event({ undoneAt: new Date().toISOString() })), undefined)
   for (const kind of Object.keys(DEFAULT_RULES) as ScoreKind[]) {
     assert.equal(scoreVoiceNotice(event({ kind }))?.kind, kind)
-    assert.equal(SCORE_AUDIO[kind], `/audio/score/v1/${kind}.mp3`)
+    assert.equal(SCORE_AUDIO[kind], `/audio/score/v2/${kind}.mp3`)
   }
 })
 

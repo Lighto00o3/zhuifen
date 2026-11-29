@@ -19,7 +19,7 @@ export default defineNuxtModule({
       if (!source?.includes('const PRECACHE = [];') || !source.includes('const PAGES = [];')) return
       const dir = join(publicDir, nuxt.options.app.buildAssetsDir)
       const files = (await readdir(dir)).filter(file => /\.(js|css)$/.test(file)).sort()
-      const audioDir = '/audio/score/v1'
+      const audioDir = '/audio/score/v2'
       const audio = (await readdir(join(publicDir, audioDir))).filter(file => file.endsWith('.mp3')).sort()
       const paths = [...files.map(file => join(nuxt.options.app.buildAssetsDir, file)), ...audio.map(file => `${audioDir}/${file}`)]
       await writeFile(sw, source

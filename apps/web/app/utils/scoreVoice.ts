@@ -1,11 +1,11 @@
 import type { PublicRoom, ScoreEvent, ScoreKind } from '@zhuifen/shared'
 
 export const SCORE_AUDIO: Record<ScoreKind, string> = {
-  foul: '/audio/score/v1/foul.mp3',
-  normal: '/audio/score/v1/normal.mp3',
-  xiaojin: '/audio/score/v1/xiaojin.mp3',
-  dajin: '/audio/score/v1/dajin.mp3',
-  golden9: '/audio/score/v1/golden9.mp3',
+  foul: '/audio/score/v2/foul.mp3',
+  normal: '/audio/score/v2/normal.mp3',
+  xiaojin: '/audio/score/v2/xiaojin.mp3',
+  dajin: '/audio/score/v2/dajin.mp3',
+  golden9: '/audio/score/v2/golden9.mp3',
 }
 export interface VoiceNotice { id: string; kind: ScoreKind }
 
