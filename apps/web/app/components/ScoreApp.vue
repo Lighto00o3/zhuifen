@@ -297,6 +297,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
               <ShareScore :game="finished" :primary="!isHost" />
               <p v-if="!isHost" class="muted">等房主发起下一局，大家会自动进入。</p>
             </div>
+            <ScoreReport :game="finished" :me="session?.playerId" />
           </section>
           <div v-if="room.status !== 'playing'" class="room-summary"><span>全桌总分 <b>{{ totalScore }}</b> · {{ room.startingScores ? '按本局开局积分计算输赢' : `每人初始 ${room.initialScore}` }}</span></div>
         </section>

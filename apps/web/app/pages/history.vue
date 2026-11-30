@@ -54,6 +54,8 @@ function removeSelected() {
 const title = (g: HistoryGame) => g.name || (g.members.length === 2 ? '双人追分' : '三人追分')
 // 换了模式后，选中的那天可能已经没有对局了，回到全部日期
 watch(counts, value => { if (day.value && !value[day.value]) day.value = '' })
+// 联机对局里自己是哪位球友（房间号 → 球友 id），报表默认选中自己。
+const myIds = ref<Record<string, string>>({})
 const modalOpen = computed(() => calendarOpen.value || deleting.value)
 useModalFocus(modalOpen, () => { calendarOpen.value = false; deleting.value = false })
 function load() {
@@ -67,6 +69,7 @@ onMounted(async () => {
   let failures = 0
   try {
     const sessions = loadSessions(localStorage)
+    myIds.value = Object.fromEntries(sessions.map(s => [s.code, s.playerId]))
     const expired = new Set<string>()
     await Promise.allSettled(sessions.map(async s => {
       try {
@@ -109,6 +112,7 @@ onMounted(async () => {
               <div><b>{{ stats.biggest ? stats.biggest.points : '—' }}</b><span>{{ stats.biggest ? `最大一笔 · ${stats.biggest.label}` : '最大一笔' }}</span></div>
             </div>
             <div class="finished-actions"><ShareScore :game="selected" primary /><span class="spacer" /><button v-if="selected.mode === 'local'" class="text-button danger-text" type="button" @click="deleting = true">删除这场</button></div>
+            <ScoreReport :game="selected" :me="selected.code ? myIds[selected.code] : undefined" />
           </section>
           <aside class="history-panel"><div class="section-label"><h2>本场记录</h2><span>{{ selected.events.length }} 笔</span></div><p v-if="!selected.events.length" class="muted">本场没有记分。</p><EventList v-else :events="selected.events" :members="selected.members" /></aside>
         </div>

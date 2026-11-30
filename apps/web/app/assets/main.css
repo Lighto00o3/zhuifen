@@ -51,9 +51,16 @@
   --shadow-pop: 0 24px 80px #00000030, 0 2px 8px #00000010;
   --shadow-thumb: 0 1px 3px #0000001f, 0 1px 1px #0000000a;
   --focus: #0a84ff;
+  /* 本局报表里每位球友的线条颜色，按座位对应头像的绿、黄、蓝；已用 dataviz 校验色弱和对比度 */
+  --series-0: #1f7a57;
+  --series-1: #b07800;
+  --series-2: #2a78d6;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --series-0: #34a06d;
+  --series-1: #d27a2e;
+  --series-2: #4a86d4;
   --page: #161a17;
   --surface: #222a25;
   --surface-alt: #2c362f;

@@ -194,6 +194,7 @@ onBeforeUnmount(() => { clearInterval(timer); window.removeEventListener('storag
               <span class="eyebrow">本场结束</span><h2>{{ headline(game) }}</h2>
               <p>共 {{ resultStats(game).count }} 笔记分，用时 {{ resultStats(game).duration }}。比分和记录已收入历史对局。</p>
               <div class="finished-actions"><button v-if="!historical" class="primary" @click="carry = false; open('new')">再开一局</button><ShareScore :game="game" :primary="historical" /><NuxtLink v-if="!historical" class="text-button" to="/local?new=1">换球友，开新桌</NuxtLink></div>
+              <ScoreReport :game="game" />
             </section>
             <p class="local-save-note">记录保存在这台手机的浏览器里，不会同步到其他手机；清除浏览器数据会删掉记录。</p>
           </section>
