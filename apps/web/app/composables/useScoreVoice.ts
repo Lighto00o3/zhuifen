@@ -1,5 +1,9 @@
 import type { ScoreKind } from '@zhuifen/shared'
 import { createScoreVoicePlayer, SCORE_AUDIO, type VoiceNotice } from '../utils/scoreVoice'
+import { primeAudio, UNLOCK_EVENTS } from '../utils/audioUnlock'
+
+// 全站共用一个语音音频上下文：在首页点「创建房间」「加入这一桌」时解锁过，进房间就不用再点一次。
+let sharedContext: AudioContext | undefined
 
 export function useScoreVoice() {
   const { settings, update } = useSettings()
@@ -26,24 +30,35 @@ export function useScoreVoice() {
     }
     return pending
   }
-  function test() {
+  // preview 为 true 时（点按钮开启、试听）播一条小金试听，失败要提示；
+  // 点页面其他地方顺带解锁时不试听，没解锁成功也不提示，等下一次点击再试。
+  function activate(preview: boolean) {
     if (!supported.value) return
     clear(); error.value = ''; enabled.value = true; ready.value = false
     const token = activation
-    update({ scoreVoice: true })
+    if (preview) update({ scoreVoice: true })
+    const fail = () => { if (token === activation && preview) failed() }
     try {
       // 在点击的同步调用内创建并恢复音频上下文，手机上远端收分时也能直接播放。
-      context ??= new AudioContext()
-      player ??= createScoreVoicePlayer(context, load, failed, playing => { speaking.value = playing })
+      context = sharedContext ??= new AudioContext()
+      setup()
+      primeAudio(context)
       void context.resume().then(() => {
         if (token !== activation) return
+        if (context!.state !== 'running') { fail(); return }
         ready.value = true
-        player!.enqueue({ id: 'preview', kind: 'xiaojin' })
-      }).catch(() => { if (token === activation) failed() })
-      // 五条短音频提前加载、解码，后续收分无需等待下载。
-      void Promise.allSettled((Object.keys(SCORE_AUDIO) as ScoreKind[]).map(load))
-    } catch { failed() }
+        if (preview) player!.enqueue({ id: 'preview', kind: 'xiaojin' })
+      }).catch(fail)
+    } catch { fail() }
   }
+  function setup() {
+    player ??= createScoreVoicePlayer(context!, load, failed, playing => { speaking.value = playing })
+    // 五条短音频提前加载、解码，后续收分无需等待下载。
+    void Promise.allSettled((Object.keys(SCORE_AUDIO) as ScoreKind[]).map(load))
+  }
+  function test() { activate(true) }
+  // 设置为开启时，用户点页面任意地方就顺带解锁语音，不用专门点「启用语音」。
+  function unlock() { if (enabled.value && !ready.value) activate(false) }
   function toggle() {
     if (!enabled.value || !ready.value) { test(); return }
     enabled.value = false; ready.value = false; error.value = ''; clear()
@@ -56,12 +71,16 @@ export function useScoreVoice() {
   onMounted(() => {
     supported.value = 'AudioContext' in window
     enabled.value = settings.value.scoreVoice
+    // 别的页面已经解锁过：直接可用，不用再等点击。
+    if (enabled.value && sharedContext?.state === 'running') { context = sharedContext; setup(); ready.value = true }
     document.addEventListener('visibilitychange', visibility)
+    for (const name of UNLOCK_EVENTS) window.addEventListener(name, unlock, true)
   })
   onBeforeUnmount(() => {
+    // 音频上下文全站共用，离开页面时不关闭，只停掉这个页面的播报。
     clear(); buffers.clear(); speaking.value = false
-    void context?.close().catch(() => {})
     document.removeEventListener('visibilitychange', visibility)
+    for (const name of UNLOCK_EVENTS) window.removeEventListener(name, unlock, true)
   })
   return { supported, enabled, ready, error, toggle, test, enqueue, revoke: (id: string) => player?.revoke(id), clear }
 }

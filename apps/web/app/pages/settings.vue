@@ -32,10 +32,10 @@ function back() {
           <h2>{{ section.title }}</h2>
           <ul>
             <li v-for="item in section.items" :key="item.key">
-              <label class="setting-row">
+              <button class="setting-row" type="button" role="switch" :aria-checked="settings[item.key]" @click="update({ [item.key]: !settings[item.key] })">
                 <span class="setting-text"><b>{{ item.label }}</b><small>{{ item.description }}</small></span>
-                <input class="switch" type="checkbox" role="switch" :checked="settings[item.key]" @change="update({ [item.key]: ($event.target as HTMLInputElement).checked })">
-              </label>
+                <span class="switch" :class="{ on: settings[item.key] }" aria-hidden="true"><span /></span>
+              </button>
             </li>
           </ul>
         </section>
@@ -50,16 +50,16 @@ function back() {
 .settings-section h2 { margin: 0 0 8px 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .settings-section ul { margin: 0; padding: 0; list-style: none; border-radius: var(--r-l); background: var(--surface); overflow: hidden; }
 .settings-section li + li { border-top: 1px solid var(--line); }
-.setting-row { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 14px 18px; cursor: pointer; }
+.setting-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 14px 18px; border-radius: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.setting-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .setting-text { flex: 1; display: grid; gap: 4px; }
 .setting-text b { font-size: 16px; font-weight: 600; }
 .setting-text small { color: var(--muted); font-size: 13px; line-height: 1.5; }
-/* iOS 风格的开关 */
-/* 关闭时轨道加一圈细边、圆钮固定为白色，夜间模式下也能看出是个开关 */
-.switch { appearance: none; position: relative; flex-shrink: 0; width: 51px; height: 31px; margin: 0; border-radius: 999px; background: var(--control-hover); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: background .2s var(--ease); }
-.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-thumb); transition: transform .2s var(--ease); }
-.switch:checked { background: var(--primary); }
-.switch:checked::after { transform: translateX(20px); }
-.switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
+/* iOS 风格的开关。用普通元素画轨道和圆钮，不用 checkbox：苹果手机上表单控件自带的尺寸和对齐会让圆钮上方露出缝隙。
+   关闭时轨道加一圈细边、圆钮固定为白色，夜间模式下也能看出是个开关。 */
+.switch { position: relative; flex-shrink: 0; width: 51px; height: 31px; border-radius: 999px; background: var(--control-hover); box-shadow: inset 0 0 0 1px var(--line); transition: background .2s var(--ease); }
+.switch > span { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-thumb); transition: transform .2s var(--ease); }
+.switch.on { background: var(--primary); }
+.switch.on > span { transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) { .switch, .switch > span { transition: none; } }
 </style>

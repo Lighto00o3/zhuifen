@@ -10,7 +10,7 @@ export interface Settings {
   // 背景音乐
   bgm: boolean
 }
-export const DEFAULT_SETTINGS: Settings = { scoreVoice: false, bgm: true }
+export const DEFAULT_SETTINGS: Settings = { scoreVoice: true, bgm: true }
 
 export function loadSettings(storage: ReadStorage): Settings {
   const prefs = loadPrefs(storage)
