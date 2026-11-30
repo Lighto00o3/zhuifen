@@ -205,7 +205,11 @@ onBeforeUnmount(() => { clearInterval(timer); window.removeEventListener('storag
             </section>
             <p class="local-save-note">记录保存在这台手机的浏览器里，不会同步到其他手机；清除浏览器数据会删掉记录。</p>
           </section>
-          <aside class="history-panel"><div class="section-label"><h2>本场记录</h2><span>{{ game.events.length }} 笔</span></div><div v-if="!game.events.length" class="empty-history"><span aria-hidden="true">✎</span><h3>还没有记分</h3><p>选好谁给分、点一张牌，<br />比分会自动更新。</p></div><EventList v-else :events="game.events" :members="game.members" /></aside>
+          <aside class="history-panel">
+            <GameLog :game="game" :report="!game.endedAt && !historical">
+              <template #empty><div class="empty-history"><span aria-hidden="true">✎</span><h3>还没有记分</h3><p>选好谁给分、点一张牌，<br />比分会自动更新。</p></div></template>
+            </GameLog>
+          </aside>
         </div>
       </template>
     </main>

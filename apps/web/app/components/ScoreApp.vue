@@ -80,6 +80,10 @@ const STATUS_TEXT = { waiting: '等球友上桌', playing: '这一桌，正在�
 const finished = computed(() => room.value?.status === 'ended' && room.value.startedAt
   ? { id: room.value.roundId ?? room.value.startedAt, name: room.value.roomName ?? '', initialScore: room.value.initialScore, startingScores: room.value.startingScores, rules: room.value.rules, members: room.value.members, events: room.value.events, startedAt: room.value.startedAt, endedAt: room.value.endedAt }
   : undefined)
+// 对局中报表用的数据：和结算用同一套字段，开局前没有开始时间时用房间创建时间代替。
+const liveGame = computed(() => room.value
+  ? { initialScore: room.value.initialScore, startingScores: room.value.startingScores, members: room.value.members, events: room.value.events, startedAt: room.value.startedAt ?? room.value.createdAt, endedAt: room.value.endedAt }
+  : { initialScore: 0, members: [], events: [], startedAt: '' })
 function delta(player: { id: string; score: number }) { return player.score - (room.value?.startingScores?.[player.id] ?? room.value?.initialScore ?? 0) }
 const scoreCards = computed(() => Object.fromEntries(Object.keys(LABELS).map(kind => [kind, pointCards(scoreValue(kind as ScoreKind))])) as Record<ScoreKind, ReturnType<typeof pointCards>>)
 function scoreValue(kind: ScoreKind) {
@@ -305,7 +309,12 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 
         <!-- 等人的时候右侧（手机上是最上面）放邀请二维码；开局后换成记分记录 -->
         <InvitePanel v-if="room.status === 'waiting' && room.members.length < capacity" class="invite-first" :code="room.code" :missing="capacity - room.members.length" :capacity="capacity" />
-        <aside v-else class="history-panel"><div class="section-label"><h2>本场记录</h2><span>{{ room.events.length }} 笔</span></div><div v-if="!room.events.length" class="empty-history"><span aria-hidden="true">✎</span><h3>还没有记分</h3><p>每一笔给分和撤销<br />都会留在这里。</p></div><EventList v-else :events="room.events" :members="room.members" /><div class="history-foot"><i /> 所有球友看到的是同一份记录</div></aside>
+        <aside v-else class="history-panel">
+          <GameLog :game="liveGame" :me="session?.playerId" :report="room.status === 'playing'">
+            <template #empty><div class="empty-history"><span aria-hidden="true">✎</span><h3>还没有记分</h3><p>每一笔给分和撤销<br />都会留在这里。</p></div></template>
+            <template #foot><div class="history-foot"><i /> 所有球友看到的是同一份记录</div></template>
+          </GameLog>
+        </aside>
       </div>
     </main>
     <footer class="site-footer" :inert="modalOpen"><span>追分 · 和球友一起记分</span><span>专注下一杆</span></footer>

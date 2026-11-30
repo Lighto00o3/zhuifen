@@ -25,3 +25,10 @@ test('损坏或格式不对的内容直接忽略', () => {
   assert.deepEqual(loadPrefs(memory(JSON.stringify({ nickname: 123, localNames: ['甲', 5] }))), {})
   assert.deepEqual(loadPrefs(memory(JSON.stringify({ localNames: ['甲'] }))), {})
 })
+
+test('对局中记录面板上次看的视图：只认记录和报表两种', () => {
+  const storage = memory()
+  savePrefs(storage, { logView: 'report' })
+  assert.equal(loadPrefs(storage).logView, 'report')
+  assert.equal(loadPrefs(memory(JSON.stringify({ logView: 'chart' }))).logView, undefined)
+})

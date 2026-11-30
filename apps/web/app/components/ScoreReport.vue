@@ -4,7 +4,8 @@ import { breakdown, playerReport, rivals, timeline } from '../utils/report'
 
 // 本局报表：结束页和历史详情共用。顶部切换看哪位球友，依次是一句话总结、积分走势、得分构成和本局高光。
 // me 是自己的球友 id（联机房间），默认选中自己；没有时默认选中第一名。
-const props = defineProps<{ game: ResultGame; me?: string }>()
+// live 为 true 时是对局中放在「本场记录」面板里：不再显示自己的标题，名次说成「暂列」。
+const props = defineProps<{ game: ResultGame; me?: string; live?: boolean }>()
 const initial = () => props.me && props.game.members.some(member => member.id === props.me) ? props.me : standings(props.game)[0]?.player.id ?? ''
 const selected = ref(initial())
 // 换了一场（历史页切换对局）时重新选人。
@@ -29,9 +30,9 @@ const isMe = (id: string) => id === props.me
 </script>
 
 <template>
-  <section class="score-report" aria-label="本局报表">
+  <section class="score-report" :class="{ live }" aria-label="本局报表">
     <div class="report-head">
-      <h3>本局报表</h3>
+      <h3 v-if="!live">本局报表</h3>
       <div class="report-players" role="group" aria-label="查看谁的报表">
         <button v-for="(member, seat) in game.members" :key="member.id" type="button" :class="{ active: member.id === selected }" :aria-pressed="member.id === selected" @click="selected = member.id">
           <span class="dot" :style="{ background: `var(--series-${seat})` }" aria-hidden="true" />{{ isMe(member.id) ? '我' : member.name }}
@@ -41,7 +42,7 @@ const isMe = (id: string) => id === props.me
 
     <div class="report-summary">
       <span class="delta-chip" :class="{ positive: report.delta > 0, negative: report.delta < 0 }">{{ signed(report.delta) }}</span>
-      <b>{{ report.tied ? '并列' : '' }}第 {{ report.rank }} 名</b>
+      <b>{{ live ? (report.tied ? '暂时并列' : '暂列') : (report.tied ? '并列' : '') }}第 {{ report.rank }} 名</b>
       <span class="muted">{{ report.gotCount ? `收分 ${report.gotCount} 笔 +${report.gotPoints}` : '没有收分' }} · {{ report.gaveCount ? `给分 ${report.gaveCount} 笔 -${report.gavePoints}` : '没有给分' }}</span>
     </div>
 
@@ -80,12 +81,14 @@ const isMe = (id: string) => id === props.me
         </ul>
       </template>
     </template>
-    <p v-else class="muted no-events">本局没有记分，暂无走势。</p>
+    <p v-else class="muted no-events">{{ live ? '记下第一笔后，这里会显示积分走势。' : '本局没有记分，暂无走势。' }}</p>
   </section>
 </template>
 
 <style scoped>
 .score-report { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.score-report.live { margin-top: 0; padding-top: 0; border-top: 0; }
+.score-report.live .report-head { justify-content: flex-start; }
 .report-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .report-head h3 { font-size: 18px; font-weight: 700; }
 .report-players { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--control); }

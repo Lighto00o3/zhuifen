@@ -13,6 +13,8 @@ export interface Prefs {
   scoreVoice?: boolean
   // 这台设备是否播放背景音乐
   bgm?: boolean
+  // 对局中「本场记录」面板上次看的是记录还是报表
+  logView?: 'events' | 'report'
 }
 export const PREFS_KEY = 'zhuifen:prefs:v1'
 
@@ -29,6 +31,7 @@ export function loadPrefs(storage: ReadStorage): Prefs {
     if (Array.isArray(value.localNames) && [2, 3].includes(value.localNames.length) && value.localNames.every(validName) && value.localNames.some(Boolean)) prefs.localNames = value.localNames
     if (typeof value.scoreVoice === 'boolean') prefs.scoreVoice = value.scoreVoice
     if (typeof value.bgm === 'boolean') prefs.bgm = value.bgm
+    if (value.logView === 'events' || value.logView === 'report') prefs.logView = value.logView
     return prefs
   } catch { return {} }
 }
