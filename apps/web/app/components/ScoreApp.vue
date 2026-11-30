@@ -233,7 +233,8 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
         </form>
         <div v-if="invited" class="entry-links"><button class="text-button" type="button" @click="leaveInvite">不是这个房间？回首页</button></div>
         <template v-else>
-        <NuxtLink class="local-mode-entry" to="/local"><span><b>只有一台手机？</b><small>用单机记分，一台手机记全桌</small></span><span aria-hidden="true">›</span></NuxtLink>
+        <!-- 有没结束的单机对局就回去接着记，否则直接开新桌（选人数）；不再回到已经结束的那一局 -->
+        <NuxtLink class="local-mode-entry" :to="localActive ? '/local' : '/local?new=1'"><span><b>只有一台手机？</b><small>用单机记分，一台手机记全桌</small></span><span aria-hidden="true">›</span></NuxtLink>
         <div class="entry-links"><NuxtLink class="text-button" to="/history">历史对局</NuxtLink></div>
         <div v-if="saved.length" class="recent"><span>最近的房间</span><button v-for="s in saved.slice(0, 3)" :key="s.code" :disabled="busy" @click="resume(s)"><span class="recent-room"><b v-if="s.roomName">{{ s.roomName }}</b><span class="recent-code">#{{ s.code }}</span></span><span>{{ recentStatus[s.code] ? RECENT_TEXT[recentStatus[s.code]!] : '' }} ›</span></button></div>
         <ClientOnly><InstallHint /></ClientOnly>
