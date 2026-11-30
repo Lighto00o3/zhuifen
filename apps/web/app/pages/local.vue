@@ -144,7 +144,7 @@ onBeforeUnmount(() => { clearInterval(timer); window.removeEventListener('storag
 <template>
   <div class="app-shell local-page">
     <CardTransfer ref="transfers" />
-    <header class="site-header"><NuxtLink class="brand" to="/"><span class="brand-ball" aria-hidden="true"><span>9</span></span>追分<span class="brand-sub">一台手机，记好一桌</span></NuxtLink><div class="header-actions"><ThemeToggle /></div></header>
+    <header class="site-header"><NuxtLink class="brand" to="/"><span class="brand-ball" aria-hidden="true"><span>9</span></span>追分<span class="brand-sub">一台手机，记好一桌</span></NuxtLink><div class="header-actions"><SettingsLink /><ThemeToggle /></div></header>
     <div v-if="game && !historical && !game.endedAt" class="voice-controls"><span>只播报得分类型</span><ScoreVoiceToggle :supported="voice.supported.value" :enabled="voice.enabled.value" :ready="voice.ready.value" :error="voice.error.value" @toggle="voice.toggle" @test="voice.test" /></div>
     <main class="room-page">
       <div class="room-toolbar"><NuxtLink class="pill home-button" to="/"><span aria-hidden="true">‹</span>首页</NuxtLink><span class="spacer" /><NuxtLink class="pill" to="/history">历史对局</NuxtLink><button v-if="game && !game.endedAt && !historical" class="pill danger-button" @click="open('end')">结束本场</button></div>

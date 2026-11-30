@@ -31,7 +31,8 @@ export function scoreVoiceChanges(before: PublicRoom | null, state: PublicRoom, 
 }
 
 // 自己维护短队列，撤销、关闭或离开页面时，连正在加载的音频也一起取消。
-export function createScoreVoicePlayer(context: AudioContext, load: (kind: ScoreKind) => Promise<AudioBuffer>, onError: () => void) {
+// onPlaying 在开始和停止发声时调用，背景音乐据此在播报期间压低音量。
+export function createScoreVoicePlayer(context: AudioContext, load: (kind: ScoreKind) => Promise<AudioBuffer>, onError: () => void, onPlaying?: (playing: boolean) => void) {
   let queue: (VoiceNotice & { queuedAt: number })[] = []
   let current: VoiceNotice | undefined
   let source: AudioBufferSourceNode | undefined
@@ -46,6 +47,7 @@ export function createScoreVoicePlayer(context: AudioContext, load: (kind: Score
       try { source.stop() } catch { /* 尚未开始播放的节点不需要停止 */ }
       source.disconnect()
       source = undefined
+      onPlaying?.(false)
     }
   }
   function clear() { queue = []; stop() }
@@ -73,10 +75,12 @@ export function createScoreVoicePlayer(context: AudioContext, load: (kind: Score
         if (token !== generation) return
         clearTimeout(timer)
         node.disconnect(); source = undefined; current = undefined
+        onPlaying?.(false)
         void next()
       }
       source = node
       node.start()
+      onPlaying?.(true)
     } catch { fail() }
   }
   return {

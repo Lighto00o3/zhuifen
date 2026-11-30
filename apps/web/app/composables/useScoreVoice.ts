@@ -1,9 +1,10 @@
 import type { ScoreKind } from '@zhuifen/shared'
 import { createScoreVoicePlayer, SCORE_AUDIO, type VoiceNotice } from '../utils/scoreVoice'
-import { loadPrefs, savePrefs } from '../utils/prefs'
-import { withStorage } from '../utils/storage'
 
 export function useScoreVoice() {
+  const { settings, update } = useSettings()
+  // 正在播报时为 true，背景音乐跟着压低音量（见 BgmPlayer）。
+  const speaking = useState('score-voice-speaking', () => false)
   const supported = ref(false)
   const enabled = ref(false)
   const ready = ref(false)
@@ -29,11 +30,11 @@ export function useScoreVoice() {
     if (!supported.value) return
     clear(); error.value = ''; enabled.value = true; ready.value = false
     const token = activation
-    withStorage(storage => savePrefs(storage, { scoreVoice: true }))
+    update({ scoreVoice: true })
     try {
       // 在点击的同步调用内创建并恢复音频上下文，手机上远端收分时也能直接播放。
       context ??= new AudioContext()
-      player ??= createScoreVoicePlayer(context, load, failed)
+      player ??= createScoreVoicePlayer(context, load, failed, playing => { speaking.value = playing })
       void context.resume().then(() => {
         if (token !== activation) return
         ready.value = true
@@ -46,7 +47,7 @@ export function useScoreVoice() {
   function toggle() {
     if (!enabled.value || !ready.value) { test(); return }
     enabled.value = false; ready.value = false; error.value = ''; clear()
-    withStorage(storage => savePrefs(storage, { scoreVoice: false }))
+    update({ scoreVoice: false })
   }
   function enqueue(notice: VoiceNotice) {
     if (enabled.value && ready.value && document.visibilityState === 'visible') player?.enqueue(notice)
@@ -54,11 +55,11 @@ export function useScoreVoice() {
   function visibility() { if (document.visibilityState !== 'visible') clear() }
   onMounted(() => {
     supported.value = 'AudioContext' in window
-    enabled.value = withStorage(loadPrefs)?.scoreVoice ?? false
+    enabled.value = settings.value.scoreVoice
     document.addEventListener('visibilitychange', visibility)
   })
   onBeforeUnmount(() => {
-    clear(); buffers.clear()
+    clear(); buffers.clear(); speaking.value = false
     void context?.close().catch(() => {})
     document.removeEventListener('visibilitychange', visibility)
   })

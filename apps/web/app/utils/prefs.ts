@@ -11,6 +11,8 @@ export interface Prefs {
   localNames?: string[]
   // 这台设备是否开启得分语音
   scoreVoice?: boolean
+  // 这台设备是否播放背景音乐
+  bgm?: boolean
 }
 export const PREFS_KEY = 'zhuifen:prefs:v1'
 
@@ -26,6 +28,7 @@ export function loadPrefs(storage: ReadStorage): Prefs {
     if (value.playerCount === 2 || value.playerCount === 3) prefs.playerCount = value.playerCount
     if (Array.isArray(value.localNames) && [2, 3].includes(value.localNames.length) && value.localNames.every(validName) && value.localNames.some(Boolean)) prefs.localNames = value.localNames
     if (typeof value.scoreVoice === 'boolean') prefs.scoreVoice = value.scoreVoice
+    if (typeof value.bgm === 'boolean') prefs.bgm = value.bgm
     return prefs
   } catch { return {} }
 }

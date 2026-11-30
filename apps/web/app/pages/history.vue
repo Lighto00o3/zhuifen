@@ -88,7 +88,7 @@ onMounted(async () => {
 </script>
 <template>
   <div class="app-shell">
-    <header class="site-header" :inert="modalOpen"><NuxtLink class="brand" to="/"><span class="brand-ball" aria-hidden="true"><span>9</span></span>追分</NuxtLink><ThemeToggle /></header>
+    <header class="site-header" :inert="modalOpen"><NuxtLink class="brand" to="/"><span class="brand-ball" aria-hidden="true"><span>9</span></span>追分</NuxtLink><div class="header-actions"><SettingsLink /><ThemeToggle /></div></header>
     <main class="room-page history-page" :class="{ detail: !!selected }" :inert="modalOpen">
       <div class="room-toolbar"><NuxtLink class="pill" :to="selected ? '/history' : '/'"><span aria-hidden="true">‹</span>{{ selected ? '全部对局' : '首页' }}</NuxtLink></div>
       <p v-if="error" class="error" role="status">{{ error }}</p>

@@ -200,7 +200,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
     <header class="site-header" :inert="modalOpen">
       <a class="brand" href="/" @click.prevent="back"><span class="brand-ball" aria-hidden="true"><span>9</span></span>追分<span class="brand-sub">球友的共享记分牌</span></a>
       <div class="header-actions"><span v-if="room" class="connection" :class="{ offline: !connected }"><i />{{ connected ? '实时同步中' : '正在重新连接' }}</span>
-      <span v-else class="header-note">双人 / 三人追分</span><ThemeToggle /></div>
+      <span v-else class="header-note">双人 / 三人追分</span><SettingsLink /><ThemeToggle /></div>
     </header>
 
     <div v-if="room" class="voice-controls" :inert="modalOpen"><span>只播报自己的得分类型</span><ScoreVoiceToggle :supported="voice.supported.value" :enabled="voice.enabled.value" :ready="voice.ready.value" :error="voice.error.value" @toggle="voice.toggle" @test="voice.test" /></div>

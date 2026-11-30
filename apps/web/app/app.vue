@@ -25,4 +25,5 @@ onBeforeUnmount(() => cleanup?.())
 </script>
 <template>
   <NuxtPage :page-key="route => route.fullPath" />
+  <ClientOnly><BgmPlayer /></ClientOnly>
 </template>
