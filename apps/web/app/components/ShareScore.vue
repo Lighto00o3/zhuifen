@@ -3,7 +3,8 @@ import { drawPoster, type PosterGame } from '../utils/poster'
 
 // 战绩海报：点按钮生成一张结算图，全屏展示。
 // 微信等内置浏览器不能直接下载文件，所以海报用 <img> 显示，长按就能保存或转发；也可以直接截屏。
-const props = withDefaults(defineProps<{ game: PosterGame; primary?: boolean }>(), { primary: false })
+// note：按钮里第二行的小字说明，和单机结束页「再开一局」「开新桌」两个按钮的样式保持一致
+const props = withDefaults(defineProps<{ game: PosterGame; primary?: boolean; note?: string }>(), { primary: false })
 const open = ref(false)
 const busy = ref(false)
 const image = ref('')
@@ -54,7 +55,7 @@ onUnmounted(() => window.removeEventListener('keydown', keys))
 </script>
 
 <template>
-  <button :class="primary ? 'primary' : 'secondary'" type="button" :disabled="busy" @click="show">{{ busy ? '正在生成…' : '生成战绩海报' }}</button>
+  <button :class="primary ? 'primary' : 'secondary'" type="button" :disabled="busy" @click="show"><span>{{ busy ? '正在生成…' : '生成战绩海报' }}</span><small v-if="note">{{ note }}</small></button>
   <p v-if="message && !open" class="muted" role="status">{{ message }}</p>
   <Teleport to="body">
     <div v-if="open" class="poster-backdrop" role="dialog" aria-modal="true" aria-label="战绩海报" @click.self="close">

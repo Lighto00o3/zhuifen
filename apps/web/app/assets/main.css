@@ -340,6 +340,8 @@ summary::-webkit-details-marker { display: none; }
 .next-game { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-basis: 100%; }
 .next-game > * { flex-direction: column; gap: 2px; min-height: 62px; padding: 8px 12px; }
 .next-game small { font-size: 12px; font-weight: 400; opacity: .75; }
+/* 第三个按钮（生成战绩海报）和它的提示文字占满一整行 */
+.next-game > :nth-child(n+3) { grid-column: 1 / -1; }
 .rematch-options { display: grid; gap: 8px; margin: 20px 0 0; }
 .rematch-options button { justify-content: flex-start; text-align: left; font-weight: 500; border: 1.5px solid transparent; }
 .rematch-options button[aria-pressed="true"] { background: var(--own); border-color: var(--green); color: var(--green); font-weight: 600; }

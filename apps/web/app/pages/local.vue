@@ -197,8 +197,9 @@ onBeforeUnmount(() => { clearInterval(timer); window.removeEventListener('storag
                 <div v-if="!historical" class="next-game">
                   <button class="primary" @click="carry = false; open('new')"><span>再开一局</span><small>原班球友接着打</small></button>
                   <NuxtLink class="secondary" to="/local?new=1"><span>开新桌</span><small>换球友或人数</small></NuxtLink>
+                  <ShareScore :game="game" note="保存图片，或发给球友" />
                 </div>
-                <ShareScore :game="game" :primary="historical" />
+                <ShareScore v-else :game="game" primary />
               </div>
               <ScoreReport :game="game" />
             </section>
