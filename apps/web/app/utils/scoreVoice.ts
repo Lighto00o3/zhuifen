@@ -9,9 +9,10 @@ export const SCORE_AUDIO: Record<ScoreKind, string> = {
 }
 export interface VoiceNotice { id: string; kind: ScoreKind }
 
-// 联机只播自己收到的分；单机不传 playerId，播报整桌。
+// 联机在收分方和给分方（actorId）的设备上都播，赢家不用拿手机也能听到；单机不传 playerId，播报整桌。
 export function scoreVoiceNotice(event: ScoreEvent, playerId?: string): VoiceNotice | undefined {
-  if (event.undoneAt || !(playerId ? (event.deltas[playerId] ?? 0) > 0 : Object.values(event.deltas).some(delta => delta > 0))) return
+  const scored = Object.values(event.deltas).some(delta => delta > 0)
+  if (event.undoneAt || !scored || (playerId && playerId !== event.actorId && !((event.deltas[playerId] ?? 0) > 0))) return
   return { id: event.id, kind: event.kind }
 }
 

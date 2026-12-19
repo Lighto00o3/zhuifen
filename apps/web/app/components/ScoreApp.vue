@@ -207,7 +207,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
       <span v-else class="header-note">双人 / 三人追分</span><SettingsLink /><ThemeToggle /></div>
     </header>
 
-    <div v-if="room" class="voice-controls" :inert="modalOpen"><span>只播报自己的得分类型</span><ScoreVoiceToggle :supported="voice.supported.value" :enabled="voice.enabled.value" :ready="voice.ready.value" :error="voice.error.value" @toggle="voice.toggle" @test="voice.test" /></div>
+    <div v-if="room" class="voice-controls" :inert="modalOpen"><span>收分和给分时播报得分类型</span><ScoreVoiceToggle :supported="voice.supported.value" :enabled="voice.enabled.value" :ready="voice.ready.value" :error="voice.error.value" @toggle="voice.toggle" @test="voice.test" /></div>
 
     <main v-if="!room && entering" class="entering"><p class="muted" role="status">正在进入房间…</p></main>
     <main v-else-if="!room" class="landing" :class="{ invited }" :inert="modalOpen">

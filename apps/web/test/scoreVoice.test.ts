@@ -11,10 +11,11 @@ function room(events: ScoreEvent[], extra: Partial<PublicRoom> = {}): PublicRoom
   return { code: '123456', hostId: 'payer', status: 'playing', version: 1, playerCount: 3, initialScore: 100, rules: DEFAULT_RULES, members: [], events, roundId: 'r1', createdAt: '', ...extra }
 }
 
-test('只在收分玩家的设备播类型；分值自定义不影响类型，单机不读昵称', () => {
+test('收分和给分玩家的设备播类型，旁观的第三人不播；分值自定义不影响类型，单机不读昵称', () => {
   assert.deepEqual(scoreVoiceNotice(event(), 'winner'), { id: 'e1', kind: 'xiaojin' })
-  assert.equal(scoreVoiceNotice(event(), 'payer'), undefined)
+  assert.deepEqual(scoreVoiceNotice(event(), 'payer'), { id: 'e1', kind: 'xiaojin' })
   assert.equal(scoreVoiceNotice(event(), 'other'), undefined)
+  assert.equal(scoreVoiceNotice(event({ deltas: { payer: 0, winner: 0, other: 0 } }), 'payer'), undefined)
   assert.deepEqual(scoreVoiceNotice(event()), { id: 'e1', kind: 'xiaojin' })
   assert.equal(scoreVoiceNotice(event({ undoneAt: new Date().toISOString() })), undefined)
   for (const kind of Object.keys(DEFAULT_RULES) as ScoreKind[]) {
@@ -31,7 +32,8 @@ test('首次进入、换房换局、结束、重复快照和过期记分都不�
   assert.deepEqual(scoreVoiceChanges(room([]), room([event({ createdAt: new Date(Date.now() - 60_000).toISOString() })]), 'winner').notices, [])
   assert.deepEqual(scoreVoiceChanges(room([]), room([event()], { status: 'ended' }), 'winner').notices, [])
   assert.deepEqual(scoreVoiceChanges(room([]), state).notices, [])
-  assert.deepEqual(scoreVoiceChanges(room([]), state, 'payer').notices, [])
+  assert.deepEqual(scoreVoiceChanges(room([]), state, 'other').notices, [])
+  assert.deepEqual(scoreVoiceChanges(room([]), state, 'payer').notices, [{ id: 'e1', kind: 'xiaojin' }])
   assert.deepEqual(scoreVoiceChanges(room([]), state, 'winner').notices, [{ id: 'e1', kind: 'xiaojin' }])
 })
 
