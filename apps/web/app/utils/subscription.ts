@@ -3,7 +3,7 @@ import type { PublicRoom } from '@zhuifen/shared'
 export interface SubscribeResponse { ok: boolean; room?: PublicRoom; code?: string; message?: string }
 type Done = (error: Error | null, response?: SubscribeResponse) => void
 
-export const MAX_RETRY_DELAY = 15_000
+export const MAX_RETRY_DELAY = 5000
 
 // 订阅房间的重试逻辑。socket 连上后才订阅；订阅超时或服务端暂时出错时 socket 本身没断，不会再触发重连，
 // 所以要自己按退避间隔重试。凭证无效或房间不存在（denied）时不再重试。

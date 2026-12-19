@@ -27,6 +27,7 @@ export function useRoom(hooks: { onChanges?: (changes: Changes) => void; onVoice
   const pending = ref<Record<string, unknown> | null>(null)
   let socket: Socket | undefined
   let subscription: ReturnType<typeof createSubscription> | undefined
+  let stopWake: (() => void) | undefined
 
   const isHost = computed(() => room.value?.hostId === session.value?.playerId)
   const lastEvent = computed(() => room.value?.events.findLast(e => !e.undoneAt))
@@ -92,8 +93,9 @@ export function useRoom(hooks: { onChanges?: (changes: Changes) => void; onVoice
     // 托管平台可通过 NUXT_PUBLIC_API_ORIGIN 指定独立的 HTTPS 后端地址。
     const origin = new URL(location.origin)
     if (import.meta.dev) origin.port = '3001'
-    const current = io(apiOrigin || origin.origin, { transports: ['websocket', 'polling'], tryAllTransports: true })
+    const current = io(apiOrigin || origin.origin, { transports: ['websocket', 'polling'], tryAllTransports: true, reconnectionDelay: 500, reconnectionDelayMax: 3000 })
     socket = current
+    stopWake = watchWake(current)
     current.on('room:state', receive)
     current.on('room:presence', (ids: string[]) => {
       if (room.value) room.value.members.forEach(p => { p.online = ids.includes(p.id) })
@@ -111,7 +113,36 @@ export function useRoom(hooks: { onChanges?: (changes: Changes) => void; onVoice
     current.on('disconnect', () => { connected.value = false; subscription?.stop() })
     current.on('connect_error', () => { connected.value = false })
   }
+  // 手机锁屏或切到别的 App 时，系统会悄悄掐断 WebSocket，回到前台时 socket 可能还当自己连着，
+  // 要等心跳超时（最长 45 秒）才发现，后台期间重连的退避也可能已经拉长。所以一回到前台就先用 HTTP 拉一次最新比分，
+  // 再确认连接：已经断开就立刻新建；看着还连着就重新订阅一次，3 秒没回应也立刻重连。
+  function watchWake(current: Socket) {
+    let checking = false
+    const wake = () => {
+      if (document.visibilityState !== 'visible' || socket !== current || !session.value) return
+      void api<PublicRoom>(`/rooms/${session.value.code}`).then(receive).catch(() => {})
+      if (!current.connected) { connect(); return }
+      if (checking) return
+      checking = true
+      current.timeout(3000).emit('room:subscribe', session.value, (err: Error | null, response?: SubscribeResponse) => {
+        checking = false
+        if (socket !== current) return
+        if (err) connect()
+        else if (response?.ok && response.room) receive(response.room)
+      })
+    }
+    const pageShow = (e: PageTransitionEvent) => { if (e.persisted) wake() }
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('online', wake)
+    window.addEventListener('pageshow', pageShow)
+    return () => {
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('online', wake)
+      window.removeEventListener('pageshow', pageShow)
+    }
+  }
   function disconnect() {
+    stopWake?.(); stopWake = undefined
     subscription?.stop(); subscription = undefined
     socket?.disconnect(); socket = undefined; connected.value = false
   }

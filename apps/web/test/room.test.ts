@@ -162,11 +162,11 @@ test('subscription：订阅失败按退避间隔重试，成功后重置；凭�
   for (let i = 0; i < 3; i++) timers.at(-1)!.run()
   assert.deepEqual(timers.map(t => t.delay), [1000, 2000, 4000])
   assert.deepEqual(rooms, ['123456'])
-  // 退避间隔最多 15 秒。
+  // 退避间隔最多 5 秒。
   answers.push(...Array(8).fill('timeout'))
   subscription.start()
   for (let i = 0; i < 7; i++) timers.at(-1)!.run()
-  assert.deepEqual(timers.slice(3).map(t => t.delay), [1000, 2000, 4000, 8000, MAX_RETRY_DELAY, MAX_RETRY_DELAY, MAX_RETRY_DELAY, MAX_RETRY_DELAY])
+  assert.deepEqual(timers.slice(3).map(t => t.delay), [1000, 2000, 4000, MAX_RETRY_DELAY, MAX_RETRY_DELAY, MAX_RETRY_DELAY, MAX_RETRY_DELAY, MAX_RETRY_DELAY])
   // 凭证无效、房间不存在：提示一次，不再重试。
   const scheduled = timers.length
   answers.push({ ok: false, code: 'denied', message: '无法连接房间，请检查加入凭证' })
