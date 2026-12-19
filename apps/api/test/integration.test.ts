@@ -260,6 +260,19 @@ test('昵称选填与自动开局：不填昵称依次叫球友甲、乙、丙�
     const scored = await req(`/rooms/${a.code}/commands`, { type: 'score', kind: 'foul', recipientId: a.playerId, requestId: randomUUID() }, third.session);
     assert.deepEqual(scored.members.map((member: any) => member.score), [101, 100, 99]);
 
+    // 比赛中可以改自己的昵称：去掉首尾空格，比分不变；不能为空、超长、和别人重名，同名重试不报错。
+    const rename = (name: unknown, session: Session, status = 201) => req(`/rooms/${a.code}/commands`, { type: 'rename', name, requestId: randomUUID() }, session, status);
+    const renamed = await rename('  老王 ', third.session);
+    assert.deepEqual(names(renamed), ['球友甲', '球友乙', '老王']);
+    assert.deepEqual(renamed.members.map((member: any) => member.score), [101, 100, 99]);
+    assert.ok(renamed.version > scored.version);
+    for (const name of ['', '   ', 123, '名'.repeat(13)]) await rename(name, third.session, 400);
+    await rename('球友甲', third.session, 409);
+    await rename('老王', third.session);
+    await req(`/rooms/${a.code}/commands`, { type: 'rename', name: '老李', extra: 1, requestId: randomUUID() }, a, 400);
+    // 只能改自己的：甲改名不影响老王；改回别人空出来的默认昵称也可以。
+    assert.deepEqual(names(await rename('球友丙', a)), ['球友丙', '球友乙', '老王']);
+
     // 有人填了昵称、有人没填：默认昵称跳过已经被用掉的；手动填一个重复的昵称仍然被拒绝。
     const mixed = await req('/rooms', { name: '球友乙', playerCount: 3 });
     codes.push(mixed.session.code);
@@ -334,6 +347,7 @@ test('房主关闭未开局房间：实时通知、权限、重试、拒绝加�
     await command(a, { type: 'start' }, 409);
     await command(b, { type: 'score', kind: 'foul' }, 409);
     await command(a, { type: 'configure', initialScore: 100, rules: DEFAULT_RULES, order: [a.playerId, b.playerId] }, 409);
+    await command(b, { type: 'rename', name: '新名字' }, 409);
     sockets.forEach(socket => socket.disconnect());
     await app.close();
     app = await createApp(); await app.listen(0, '127.0.0.1'); origin = await app.getUrl();

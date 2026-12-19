@@ -277,6 +277,13 @@ summary::-webkit-details-marker { display: none; }
 .color-2 { background: #c9e2ee; color: #2c5a70; }
 .player-top h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .you { display: inline-block; color: var(--primary-ink); background: var(--primary); border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0; margin-left: 6px; vertical-align: 2px; }
+/* 自己的头像就是改昵称的入口，右下角挂一枚铅笔角标；不占名字那一行，长昵称也不会被挤换行 */
+.rename-avatar { position: relative; padding: 0; }
+.rename-form { margin-top: 20px; text-align: left; }
+.rename-form .field { margin-bottom: 0; }
+.rename-form .error { margin-top: 10px; }
+.rename-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.rename-badge svg { width: 11px; height: 11px; }
 .presence { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 3px; }
 .presence i { width: 6px; height: 6px; background: var(--faint); }
 .presence.online i { background: #34a57f; }

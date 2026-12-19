@@ -53,9 +53,15 @@ const elapsed = ref('00:00')
 const giving = ref<ScoreKind | null>(null)
 const confirmation = ref<ConfirmAction | null>(null)
 const carry = ref(false)
-const modalOpen = computed(() => settingsOpen.value || !!giving.value || !!confirmation.value)
-useModalFocus(modalOpen, () => { closeSettings(); giving.value = null; confirmation.value = null })
-watch(() => room.value?.status, status => { if (status !== 'playing') { giving.value = null; voice.clear() } if (status !== 'waiting') closeSettings() })
+const renaming = ref(false)
+const newName = ref('')
+const modalOpen = computed(() => settingsOpen.value || !!giving.value || !!confirmation.value || renaming.value)
+useModalFocus(modalOpen, () => { closeSettings(); giving.value = null; confirmation.value = null; renaming.value = false })
+watch(() => room.value?.status, status => {
+  if (status !== 'playing') { giving.value = null; voice.clear() }
+  if (status !== 'waiting') closeSettings()
+  if (status === 'closed') renaming.value = false
+})
 watch(() => room.value?.roundId, () => voice.clear())
 let timer: ReturnType<typeof setInterval> | undefined
 let joining: { code: string; name: string; token: string; requestId: string } | undefined
@@ -152,6 +158,20 @@ async function configure() {
   if (!isHost.value || room.value?.status !== 'waiting' || busy.value || !connected.value || pending.value) return
   await command({ type: 'configure', roomName: roomName.value, initialScore: initialScore.value, rules: { ...rules }, order: room.value!.members.map(p => p.id) })
   if (!error.value && !pending.value) closeSettings()
+}
+function openRename() {
+  const me = room.value?.members.find(p => p.id === session.value?.playerId)
+  if (!me) return
+  newName.value = me.name; error.value = ''; renaming.value = true
+}
+async function rename() {
+  const name = newName.value.trim()
+  if (!name || busy.value || pending.value || !connected.value) return
+  if (name !== room.value?.members.find(p => p.id === session.value?.playerId)?.name) await command({ type: 'rename', name })
+  if (error.value || pending.value) return
+  renaming.value = false
+  // 下次开房、加入时默认填新昵称
+  withStorage(storage => savePrefs(storage, { nickname: name }))
 }
 function leaveInvite() {
   invited.value = false; tab.value = 'create'; roomCode.value = ''; error.value = ''
@@ -263,7 +283,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
         <section class="score-section">
           <div class="players" :class="{ duel: capacity === 2 }">
             <article v-for="(player, index) in room.members" :key="player.id" :data-player-id="player.id" class="player-card" :class="{ mine: player.id === session?.playerId }">
-              <div class="player-top"><span class="avatar" :class="`color-${index}`">{{ avatarText(player.name, room.members) }}</span><div><h3>{{ player.name }}<span v-if="player.id === session?.playerId" class="you">我</span></h3><span class="presence" :class="{ online: player.online }"><i />{{ player.online ? '在线' : '离线' }}<span v-if="player.id === room.hostId"> · 房主</span></span></div></div>
+              <div class="player-top"><button v-if="player.id === session?.playerId && room.status !== 'closed'" class="avatar rename-avatar" :class="`color-${index}`" type="button" aria-label="修改我的昵称" @click="openRename">{{ avatarText(player.name, room.members) }}<span class="rename-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4L19 9l-4-4L4 16v4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span></button><span v-else class="avatar" :class="`color-${index}`">{{ avatarText(player.name, room.members) }}</span><div><h3>{{ player.name }}<span v-if="player.id === session?.playerId" class="you">我</span></h3><span class="presence" :class="{ online: player.online }"><i />{{ player.online ? '在线' : '离线' }}<span v-if="player.id === room.hostId"> · 房主</span></span></div></div>
               <div class="score-number" :class="{ medium: String(player.score).length === 4, compact: String(player.score).length > 4 }"><AnimatedNumber :value="player.score" /><span>分</span></div>
               <div class="player-bottom"><span class="delta-chip" :class="{ positive: delta(player) > 0, negative: delta(player) < 0 }">本场 {{ delta(player) > 0 ? '+' : '' }}{{ delta(player) }}</span></div>
             </article>
@@ -321,6 +341,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 
     <SettingsDialog v-if="settingsOpen && room" v-model:room-name="roomName" v-model:initial-score="initialScore" :rules="rules" :is-host="isHost" :capacity="capacity" :busy="busy" :pending="!!pending" :connected="connected" :error="error" @close="closeSettings" @submit="configure" @retry="retry" />
     <RecipientDialog v-if="giving && room" :label="LABELS[giving]" :value="scoreValue(giving)" :players="room.members.filter(p => p.id !== session?.playerId)" :members="room.members" :disabled="busy || !connected || !!pending || room.status !== 'playing'" @pick="giveTo" @close="giving = null" />
+    <RenameDialog v-if="renaming && room" v-model="newName" :busy="busy" :pending="!!pending" :connected="connected" :error="error" @close="renaming = false" @submit="rename" />
     <ConfirmDialog v-if="confirmation" v-model:carry="carry" :action="confirmation" :initial-score="room?.initialScore" :detail="lastEvent && room ? describeEvent(lastEvent, room.members) : undefined" @confirm="confirmAction" @close="confirmation = null" />
   </div>
 </template>

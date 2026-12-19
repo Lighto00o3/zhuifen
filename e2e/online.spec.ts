@@ -174,6 +174,29 @@ test('联机三人：不填昵称自动起名、人到齐自动开局、每笔�
   await dialog(second).getByRole('button', { name: '给 老王 4 分' }).click()
   await allScores(['101分', '97分', '102分'])
 
+  // 比赛中改昵称：只有自己的卡片上有入口；和别人重名会被拒绝，弹窗留着可以再改；改好后三台手机马上看到。
+  await expect(third.getByRole('button', { name: '修改我的昵称' })).toHaveCount(1)
+  const rename = third.getByRole('dialog', { name: '修改昵称' })
+  await third.getByRole('button', { name: '修改我的昵称' }).click()
+  await expect(rename.getByLabel('新昵称')).toHaveValue('老王')
+  await rename.getByLabel('新昵称').fill('球友甲')
+  await rename.getByRole('button', { name: '保存' }).click()
+  await expect(rename.getByRole('alert')).toHaveText('这个昵称已被使用，请换一个')
+  await rename.getByLabel('新昵称').fill(' 王哥 ')
+  await rename.getByRole('button', { name: '保存' }).click()
+  await expect(rename).toBeHidden()
+  for (const page of everyone) await expect(page.locator('.player-card h3')).toContainText(['球友甲', '球友乙', '王哥'])
+  await allScores(['101分', '97分', '102分'])
+  // 收分人列表也跟着换成新昵称；改回原来的名字，不影响后面的流程。
+  await second.getByRole('button', { name: /^给普胜/ }).click()
+  await expect(dialog(second).getByRole('button', { name: /^给 / }).nth(1)).toHaveAccessibleName('给 王哥 4 分')
+  await dialog(second).getByRole('button', { name: '取消给分' }).click()
+  await third.getByRole('button', { name: '修改我的昵称' }).click()
+  await rename.getByLabel('新昵称').fill('老王')
+  await rename.getByRole('button', { name: '保存' }).click()
+  await expect(rename).toBeHidden()
+  for (const page of everyone) await expect(page.locator('.player-card h3')).toContainText(['球友甲', '球友乙', '老王'])
+
   // 球友乙撤销刚才那一笔。
   await second.getByRole('button', { name: /撤销上一笔/ }).click()
   await second.getByRole('button', { name: '确认撤销' }).click()

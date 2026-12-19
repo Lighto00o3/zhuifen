@@ -37,7 +37,7 @@ export const MAX_ROUNDS_PER_ROOM = 500;
 // 各命令允许的字段，其他字段一律拒绝，避免把无关数据写进命令记录。
 const COMMAND_FIELDS: Record<string, readonly string[]> = {
   close: [], start: [], end: [], score: ['kind', 'recipientId'], undo: ['eventId'], restart: ['carry'],
-  configure: ['roomName', 'initialScore', 'rules', 'order'],
+  configure: ['roomName', 'initialScore', 'rules', 'order'], rename: ['name'],
 };
 const COMMON_FIELDS = ['type', 'requestId', 'roundId'];
 function commandFields(data: Record<string, unknown>) {
@@ -243,6 +243,15 @@ export class Rooms {
           state.startingScores = Object.fromEntries(state.members.map(item => [item.id, item.score]));
           state.roundId = requestId; state.events = []; state.status = 'playing';
           state.startedAt = new Date().toISOString(); delete state.endedAt;
+          break;
+        }
+        // 每个人随时可以改自己的昵称（开局前、比赛中、结束后都行），不能和同桌重名；已归档的历史局保留当时的昵称。
+        case 'rename': {
+          if (state.status === 'closed') throw new ConflictException('房间已关闭，不能修改昵称');
+          const next = name(data.name);
+          if (!next) throw new BadRequestException('昵称不能为空');
+          if (state.members.some(item => item.id !== actor.id && item.name === next)) throw new ConflictException('这个昵称已被使用，请换一个');
+          actor.name = next;
           break;
         }
         case 'end':
