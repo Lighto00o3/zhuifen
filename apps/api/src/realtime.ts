@@ -5,7 +5,8 @@ import { corsOrigins } from './env';
 import { PublicRoom, RoomState } from '@zhuifen/shared';
 import { authenticate, object, Rooms } from './rooms';
 
-@WebSocketGateway({ cors: { origin: corsOrigins }, maxHttpBufferSize: 4096 })
+// 心跳默认 25 秒 + 20 秒超时，网络断了最长 45 秒才发现；改成 10 + 8 秒，超时留足余量，免得球房信号差时误判断线。
+@WebSocketGateway({ cors: { origin: corsOrigins }, maxHttpBufferSize: 4096, pingInterval: 10_000, pingTimeout: 8000 })
 export class Realtime {
   @WebSocketServer() server!: Server;
   private presence = new Map<string, Map<string, string>>();
